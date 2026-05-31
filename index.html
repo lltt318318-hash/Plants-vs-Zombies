@@ -1,0 +1,2104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>后院保卫战</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #2f2318;
+      --soft-ink: rgba(47, 35, 24, 0.78);
+      --cream: rgba(255, 248, 219, 0.95);
+      --card: rgba(247, 225, 159, 0.95);
+      --card-edge: rgba(109, 76, 31, 0.76);
+      --panel: rgba(72, 49, 22, 0.92);
+      --panel-soft: rgba(255, 255, 255, 0.72);
+      --shadow: 0 20px 48px rgba(53, 37, 16, 0.26);
+      --glow: 0 0 0 4px rgba(111, 168, 48, 0.45);
+      --danger: #b5452f;
+      --success: #22723d;
+      --warning: #d38a14;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top, rgba(255, 239, 172, 0.95), rgba(255, 239, 172, 0) 34%),
+        linear-gradient(180deg, #f3e3b1 0%, #ccda9d 46%, #8aad66 100%);
+    }
+
+    button,
+    img {
+      user-select: none;
+      -webkit-user-drag: none;
+      touch-action: manipulation;
+    }
+
+    .app {
+      width: min(96vw, 1540px);
+      margin: 0 auto;
+      padding: 24px 18px 32px;
+      padding-top: 190px;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: min(calc(96vw - 24px), 1504px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255, 249, 222, 0.98), rgba(235, 214, 160, 0.95));
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(120, 87, 36, 0.3);
+      backdrop-filter: blur(6px);
+    }
+
+    .brand {
+      display: grid;
+      gap: 4px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      letter-spacing: 0.06em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--soft-ink);
+    }
+
+    .status-area {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 2px solid rgba(110, 80, 34, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .chip img {
+      width: 42px;
+      height: 42px;
+      object-fit: contain;
+    }
+
+    .chip strong {
+      display: block;
+      font-size: 1.26rem;
+      line-height: 1;
+    }
+
+    .chip small {
+      display: block;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: rgba(47, 35, 24, 0.68);
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .controls button {
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff8e5;
+      background: linear-gradient(180deg, #6f582e, #47361d);
+      box-shadow: 0 10px 18px rgba(70, 53, 29, 0.24);
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .controls button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .controls button:disabled {
+      cursor: default;
+      opacity: 0.7;
+      filter: grayscale(0.16);
+    }
+
+    .controls button.active {
+      background: linear-gradient(180deg, #8e6f38, #5f431d);
+      box-shadow: 0 0 0 3px rgba(255, 240, 188, 0.72), 0 12px 20px rgba(92, 66, 24, 0.24);
+    }
+
+    .controls .shovel-btn img {
+      width: 18px;
+      height: 18px;
+      margin-right: 6px;
+      vertical-align: -3px;
+    }
+
+    .seedbank {
+      position: sticky;
+      top: 112px;
+      z-index: 110;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 10px;
+      border-radius: 20px;
+      background: rgba(255, 247, 214, 0.9);
+      box-shadow: 0 12px 24px rgba(85, 61, 26, 0.16);
+      backdrop-filter: blur(5px);
+    }
+
+    .seed-card {
+      position: relative;
+      min-height: 106px;
+      padding: 10px 10px 10px 76px;
+      border-radius: 18px;
+      border: 3px solid var(--card-edge);
+      background: linear-gradient(180deg, rgba(251, 241, 194, 0.99), rgba(225, 191, 104, 0.95));
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      text-align: left;
+      overflow: hidden;
+      font: inherit;
+      color: inherit;
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .seed-card:hover {
+      transform: translateY(-2px) rotate(-0.2deg);
+    }
+
+    .seed-card.selected {
+      border-color: #fff6d2;
+      box-shadow: 0 16px 24px rgba(114, 74, 17, 0.28), var(--glow);
+    }
+
+    .seed-card.unavailable {
+      opacity: 0.83;
+      filter: saturate(0.74);
+    }
+
+    .seed-card img {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .seed-card h2 {
+      margin: 0 0 3px;
+      font-size: 0.95rem;
+    }
+
+    .seed-card p {
+      margin: 0;
+      font-size: 0.76rem;
+      line-height: 1.28;
+      color: rgba(47, 35, 24, 0.78);
+    }
+
+    .seed-card .cost,
+    .seed-card .cooldown {
+      position: absolute;
+      right: 12px;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: #fff8e5;
+      background: rgba(59, 41, 19, 0.8);
+    }
+
+    .seed-card .cost {
+      top: 10px;
+    }
+
+    .seed-card .cooldown {
+      bottom: 10px;
+      background: rgba(110, 56, 18, 0.84);
+    }
+
+    .seed-card .veil {
+      position: absolute;
+      inset: 0;
+      transform-origin: top;
+      background: linear-gradient(180deg, rgba(58, 42, 21, 0.06), rgba(58, 42, 21, 0.56));
+      pointer-events: none;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .board-shell {
+      padding: 18px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(255, 248, 223, 0.42), rgba(84, 56, 20, 0.24));
+      box-shadow: 0 28px 54px rgba(49, 36, 18, 0.28);
+    }
+
+    .board {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1400 / 600;
+      overflow: hidden;
+      border-radius: 28px;
+      border: 4px solid rgba(121, 94, 45, 0.38);
+      background: #8bc36a url("植物大战僵尸全套素材包/全套素材/背景1(background1).jpg") center center / cover no-repeat;
+    }
+
+    .board::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.08));
+      pointer-events: none;
+    }
+
+    .banner {
+      position: absolute;
+      left: 50%;
+      top: 18px;
+      transform: translateX(-50%);
+      max-width: calc(100% - 38px);
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: rgba(58, 42, 20, 0.78);
+      color: #fff8e3;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      box-shadow: 0 12px 24px rgba(52, 37, 17, 0.24);
+      z-index: 30;
+    }
+
+    .banner.wave {
+      background: rgba(165, 94, 22, 0.82);
+    }
+
+    .banner.win {
+      background: rgba(34, 116, 57, 0.84);
+    }
+
+    .banner.lose {
+      background: rgba(147, 45, 31, 0.84);
+    }
+
+    .lawn {
+      position: absolute;
+      left: 17.1%;
+      top: 5.8%;
+      width: 52.5%;
+      height: 89.3%;
+    }
+
+    .grid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      grid-template-rows: repeat(5, 1fr);
+    }
+
+    .cell {
+      border: 0;
+      background: rgba(255, 255, 255, 0);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      transition: background 120ms ease, box-shadow 120ms ease;
+    }
+
+    .cell:hover {
+      background: rgba(245, 236, 173, 0.17);
+      box-shadow: inset 0 0 0 2px rgba(255, 248, 213, 0.28);
+    }
+
+    .entity-layer,
+    .sun-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .entity {
+      position: absolute;
+      transform: translate(-50%, -100%);
+    }
+
+    .entity img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+    }
+
+    .plant {
+      width: 11.8%;
+      transform: translate(-50%, -88%);
+    }
+
+    .zombie {
+      width: 14%;
+    }
+
+    .zombie.slowed img {
+      filter: hue-rotate(170deg) saturate(1.18);
+    }
+
+    .projectile {
+      width: 4.1%;
+      transform: translate(-50%, -54%);
+    }
+
+    .effect {
+      transform: translate(-50%, -80%);
+      opacity: 0.94;
+    }
+
+    .sun-token {
+      position: absolute;
+      width: 8.8%;
+      aspect-ratio: 1;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      pointer-events: auto;
+      filter: drop-shadow(0 10px 12px rgba(125, 84, 12, 0.28));
+      transition: transform 120ms ease;
+    }
+
+    .sun-token:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .sun-token img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .hp {
+      position: absolute;
+      left: 50%;
+      top: -14px;
+      width: 38px;
+      height: 6px;
+      border-radius: 999px;
+      transform: translateX(-50%);
+      background: rgba(68, 40, 20, 0.3);
+      overflow: hidden;
+    }
+
+    .hp span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg, #d5452d, #efc259);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 60;
+      background: rgba(33, 23, 11, 0.54);
+      backdrop-filter: blur(3px);
+    }
+
+    #pauseOverlay {
+      inset: auto 18px 18px auto;
+      width: auto;
+      height: auto;
+      padding: 0;
+      align-items: flex-end;
+      justify-content: flex-end;
+      background: transparent;
+      backdrop-filter: none;
+      pointer-events: none;
+    }
+
+    #pauseOverlay.visible {
+      display: flex;
+    }
+
+    #pauseOverlay .overlay-card {
+      width: 280px;
+      padding: 16px;
+      border-radius: 20px;
+      text-align: left;
+      pointer-events: auto;
+      box-shadow: 0 16px 28px rgba(49, 35, 14, 0.24);
+    }
+
+    #pauseOverlay .overlay-card img.hero {
+      width: 88px;
+      max-height: 72px;
+      margin: 0 0 10px;
+    }
+
+    #pauseOverlay .overlay-card h2 {
+      font-size: 1.25rem;
+    }
+
+    .overlay.visible {
+      display: flex;
+    }
+
+    .overlay-card {
+      width: min(540px, calc(100% - 24px));
+      padding: 24px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(255, 249, 223, 0.98), rgba(232, 208, 150, 0.96));
+      box-shadow: 0 26px 48px rgba(49, 35, 14, 0.32);
+      border: 3px solid rgba(114, 79, 33, 0.28);
+      text-align: center;
+    }
+
+    .overlay-card img.hero {
+      width: min(280px, 72%);
+      max-height: 180px;
+      object-fit: contain;
+      margin: 0 auto 16px;
+      display: block;
+    }
+
+    .overlay-card h2 {
+      margin: 0 0 8px;
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+
+    .overlay-card p {
+      margin: 0;
+      line-height: 1.6;
+      color: rgba(47, 35, 24, 0.8);
+    }
+
+    .overlay-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .overlay-actions button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff8e5;
+      background: linear-gradient(180deg, #6f582e, #47361d);
+      cursor: pointer;
+      box-shadow: 0 10px 18px rgba(70, 53, 29, 0.24);
+    }
+
+    .panel {
+      padding: 18px 18px 20px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(71, 49, 22, 0.92), rgba(96, 66, 28, 0.88));
+      color: #fff7df;
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2,
+    .panel h3 {
+      margin: 0 0 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .panel h2 {
+      font-size: 1.14rem;
+    }
+
+    .panel h3 {
+      margin-top: 18px;
+      font-size: 0.94rem;
+      opacity: 0.88;
+      text-transform: uppercase;
+    }
+
+    .panel p,
+    .panel li {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.5;
+      color: rgba(255, 247, 223, 0.86);
+    }
+
+    .panel ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .selected-card-preview {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .selected-card-preview img {
+      width: 76px;
+      height: 76px;
+      object-fit: contain;
+    }
+
+    .roster {
+      display: grid;
+      gap: 10px;
+    }
+
+    .roster-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .roster-row img {
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
+    .meter {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .meter-bar {
+      margin-top: 10px;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .meter-bar span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #f0c24d, #cb5f1d);
+    }
+
+    .subnote {
+      display: block;
+      margin-top: 6px;
+      font-size: 0.82rem;
+      color: rgba(255, 247, 223, 0.7);
+    }
+
+    @media (max-width: 1160px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .app {
+        padding: 18px 12px 24px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status-area {
+        justify-content: flex-start;
+      }
+
+      .controls {
+        width: 100%;
+      }
+
+      .controls button {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>后院保卫战</h1>
+        <p>日间草坪 · 5 行 9 列 · 现有素材增强版</p>
+      </div>
+      <div class="status-area">
+        <div class="chip">
+          <img src="植物大战僵尸全套素材包/全套素材/让太阳(makeSun).gif" alt="阳光">
+          <div>
+            <small>Sun</small>
+            <strong id="sunCount">150</strong>
+          </div>
+        </div>
+        <div class="chip">
+          <div>
+            <small>Wave</small>
+            <strong><span id="waveCount">1</span>/<span id="waveTotal">4</span></strong>
+          </div>
+        </div>
+        <div class="chip">
+          <div>
+            <small>Zombies</small>
+            <strong><span id="killCount">0</span>/<span id="killTotal">32</span></strong>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="startButton" type="button">开始游戏</button>
+          <button id="pauseButton" type="button">暂停</button>
+          <button id="shovelButton" class="shovel-btn" type="button"><img src="植物大战僵尸全套素材包/全套素材/铲子(Shovel).png" alt="">铲子</button>
+          <button id="restartButton" type="button">重开</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="seedbank" id="seedbank"></section>
+
+    <div class="layout">
+      <div class="board-shell">
+        <div class="board">
+          <div class="banner" id="banner"></div>
+          <div class="lawn">
+            <div class="grid" id="grid"></div>
+            <div class="entity-layer" id="plantsLayer"></div>
+            <div class="entity-layer" id="projectilesLayer"></div>
+            <div class="entity-layer" id="effectsLayer"></div>
+            <div class="entity-layer" id="zombiesLayer"></div>
+            <div class="sun-layer" id="sunsLayer"></div>
+          </div>
+
+          <div class="overlay visible" id="menuOverlay">
+            <div class="overlay-card">
+              <img class="hero" src="植物大战僵尸全套素材包/全套素材/菜单(menu).png" alt="菜单">
+              <h2>准备好守住后院了吗？</h2>
+              <p>这版把更多现有植物、僵尸、爆炸和 UI 素材都接进来了。先用向日葵做经济，再按线路布置火力和防线。</p>
+              <div class="overlay-actions">
+                <button id="menuStartButton" type="button">开始冒险</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="overlay" id="pauseOverlay">
+            <div class="overlay-card">
+              <img class="hero" src="植物大战僵尸全套素材包/全套素材/菜单(menu).png" alt="暂停">
+              <h2>游戏已暂停</h2>
+              <p>你可以整理思路、观察战线，再点击继续战斗。</p>
+              <div class="overlay-actions">
+                <button id="resumeButton" type="button">继续战斗</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="overlay" id="resultOverlay">
+            <div class="overlay-card">
+              <img class="hero" id="resultHero" src="植物大战僵尸全套素材包/全套素材/奖杯(trophy).png" alt="结果">
+              <h2 id="resultTitle">战斗结束</h2>
+              <p id="resultText">结果说明</p>
+              <div class="overlay-actions">
+                <button id="resultRestartButton" type="button">再来一局</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="panel">
+        <h2>当前卡片</h2>
+        <div class="selected-card-preview" id="selectedPreview"></div>
+
+        <h3>敌军图鉴</h3>
+        <div class="roster" id="enemyRoster"></div>
+
+        <h3>操作说明</h3>
+        <ul>
+          <li>点卡片后再点草坪格子种植；冷却或阳光不足时仍可预选卡片。</li>
+          <li>点铲子后再点植物可以移除防线，不返还阳光。</li>
+          <li>土豆地雷需要时间准备，樱桃炸弹和火爆辣椒负责紧急清场。</li>
+          <li>三线射手会覆盖多行，火炬树桩能强化穿过它的豌豆，地刺和壁球适合守前场。</li>
+          <li>路障和铁桶僵尸更硬，雪豌豆能减速，坚果适合顶前排。</li>
+        </ul>
+
+        <div class="meter">
+          <strong>战线推进</strong>
+          <div class="meter-bar"><span id="progressFill"></span></div>
+          <span class="subnote" id="progressText">尚未开战</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <audio id="bgm" preload="auto" loop></audio>
+
+  <script>
+    const ROWS = 5;
+    const COLS = 9;
+
+    const assets = {
+      background: "植物大战僵尸全套素材包/全套素材/背景1(background1).jpg",
+      menu: "植物大战僵尸全套素材包/全套素材/菜单(menu).png",
+      shovel: "植物大战僵尸全套素材包/全套素材/铲子(Shovel).png",
+      trophy: "植物大战僵尸全套素材包/全套素材/奖杯(trophy).png",
+      lose: "植物大战僵尸全套素材包/全套素材/僵尸韩元(ZombiesWon).png",
+      sun: "植物大战僵尸全套素材包/全套素材/让太阳(makeSun).gif",
+      sunflower: "植物大战僵尸全套素材包/全套素材/太阳花(SunFlower).gif",
+      peashooter: "植物大战僵尸全套素材包/全套素材/忍无可忍(Peashooter).gif",
+      repeater: "植物大战僵尸全套素材包/全套素材/直放站(Repeater).gif",
+      snowPea: "植物大战僵尸全套素材包/全套素材/雪豌豆(SnowPea).gif",
+      wallnut: "植物大战僵尸全套素材包/全套素材/墙上螺母(WallNut).gif",
+      wallnutCrack1: "植物大战僵尸全套素材包/全套素材/Wallnut 破解1(Wall.gif",
+      wallnutCrack2: "植物大战僵尸全套素材包/全套素材/Wallnut 破解2(Wall.gif",
+      tallnut: "植物大战僵尸全套素材包/全套素材/高坚果(TallNut).gif",
+      tallnutCrack1: "植物大战僵尸全套素材包/全套素材/Tallnut 破解1(Tall.gif",
+      tallnutCrack2: "植物大战僵尸全套素材包/全套素材/Tallnut 破解2(Tall.gif",
+      potatoMine: "植物大战僵尸全套素材包/全套素材/土豆地雷(PotatoMine).gif",
+      potatoMineSleep: "植物大战僵尸全套素材包/全套素材/我没准备好的马铃薯(Potato.gif",
+      potatoMineBoom: "植物大战僵尸全套素材包/全套素材/我捣碎的马铃薯(PotatoMi.gif",
+      cherryBomb: "植物大战僵尸全套素材包/全套素材/樱桃炸弹(CherryBomb).gif",
+      threepeater: "植物大战僵尸全套素材包/全套素材/Threepeater.gif",
+      squash: "植物大战僵尸全套素材包/全套素材/壁球(Squash).gif",
+      squashAttack: "植物大战僵尸全套素材包/全套素材/壁球攻击(SquashAttac.gif",
+      jalapeno: "植物大战僵尸全套素材包/全套素材/墨西哥胡椒(Jalapeno).gif",
+      jalapenoAttack: "植物大战僵尸全套素材包/全套素材/墨西哥胡椒攻击(Jalapeno.gif",
+      spikeweed: "植物大战僵尸全套素材包/全套素材/Spikeweed.gif",
+      torchwood: "植物大战僵尸全套素材包/全套素材/火炬(Torchwood).gif",
+      pumpkinHead: "植物大战僵尸全套素材包/全套素材/南瓜头(PumpkinHead).gif",
+      pumpkinDamage1: "植物大战僵尸全套素材包/全套素材/南瓜头1(PumpkinHead.gif",
+      pumpkinDamage2: "植物大战僵尸全套素材包/全套素材/南瓜头2(PumpkinHead.gif",
+      starfruit: "植物大战僵尸全套素材包/全套素材/杨桃(Starfruit).gif",
+      starProjectile: "植物大战僵尸全套素材包/全套素材/星级(Star).gif",
+      cactus: "植物大战僵尸全套素材包/全套素材/仙人掌(Cactus).gif",
+      pea: "植物大战僵尸全套素材包/全套素材/豌豆子弹(PeaBullet).gif",
+      snowPeaBullet: "植物大战僵尸全套素材包/全套素材/雪忍无可忍子弹(SnowPeas.gif",
+      zombie: "植物大战僵尸全套素材包/全套素材/僵尸(Zombie).gif",
+      zombieAttack: "植物大战僵尸全套素材包/全套素材/僵尸攻击(ZombieAttac).gif",
+      zombieDie: "植物大战僵尸全套素材包/全套素材/僵尸死(ZombieDie).gif",
+      conehead: "植物大战僵尸全套素材包/全套素材/对于雪糕筒僵尸(Conehead.gif",
+      coneheadAttack: "植物大战僵尸全套素材包/全套素材/对于雪糕筒僵尸攻击(Conehe.gif",
+      buckethead: "植物大战僵尸全套素材包/全套素材/铁桶僵尸(BucketheadZ.gif",
+      bucketheadAttack: "植物大战僵尸全套素材包/全套素材/铁桶僵尸攻击(Buckethea.gif",
+      boom: "植物大战僵尸全套素材包/全套素材/繁荣(Boom).gif",
+      boomWide: "植物大战僵尸全套素材包/全套素材/爆炸 Spudow(Explos.gif",
+      bgmMenu: "music/menu.mp3",
+      bgmBattle: "music/pvz.mp3",
+      sfxPlant: "music/种植音效.mp3",
+      sfxShoot: "music/豌豆发射.mp3",
+      sfxHit: "music/受击音效.mp3",
+      sfxBoom: "music/爆炸.mp3"
+    };
+
+    const plantCatalog = [
+      {
+        id: "sunflower",
+        name: "向日葵",
+        cost: 50,
+        cooldown: 3000,
+        hp: 6,
+        kind: "sun",
+        sunInterval: 6200,
+        image: assets.sunflower,
+        description: "稳定产阳光，是前中期最重要的经济来源。"
+      },
+      {
+        id: "peashooter",
+        name: "豌豆射手",
+        cost: 100,
+        cooldown: 4800,
+        hp: 7,
+        kind: "shooter",
+        fireRate: 1100,
+        damage: 1,
+        burst: 1,
+        projectile: assets.pea,
+        projectileSpeed: 0.04,
+        image: assets.peashooter,
+        description: "基础直线火力，负责压住单行普通僵尸。"
+      },
+      {
+        id: "snowpea",
+        name: "雪豌豆",
+        cost: 125,
+        cooldown: 6200,
+        hp: 7,
+        kind: "shooter",
+        fireRate: 1300,
+        damage: 1,
+        burst: 1,
+        slowMs: 4200,
+        projectile: assets.snowPeaBullet,
+        projectileSpeed: 0.038,
+        image: assets.snowPea,
+        description: "输出不高，但能明显拖慢更硬的僵尸。"
+      },
+      {
+        id: "repeater",
+        name: "双发射手",
+        cost: 175,
+        cooldown: 7200,
+        hp: 7,
+        kind: "shooter",
+        fireRate: 1250,
+        damage: 1,
+        burst: 2,
+        projectile: assets.pea,
+        projectileSpeed: 0.042,
+        image: assets.repeater,
+        description: "同一条线上双发射击，适合中后期主力输出。"
+      },
+      {
+        id: "wallnut",
+        name: "坚果墙",
+        cost: 50,
+        cooldown: 7800,
+        hp: 34,
+        kind: "blocker",
+        image: assets.wallnut,
+        description: "便宜耐咬，能给后排拖很多输出时间。"
+      },
+      {
+        id: "tallnut",
+        name: "高坚果",
+        cost: 100,
+        cooldown: 9500,
+        hp: 52,
+        kind: "blocker",
+        image: assets.tallnut,
+        description: "更厚的前排肉盾，用来顶住重装僵尸。"
+      },
+      {
+        id: "potatomine",
+        name: "土豆地雷",
+        cost: 25,
+        cooldown: 6500,
+        hp: 4,
+        kind: "mine",
+        armMs: 5200,
+        image: assets.potatoMine,
+        description: "需要时间准备，成熟后能秒掉一格前方的敌人。"
+      },
+      {
+        id: "threepeater",
+        name: "三线射手",
+        cost: 250,
+        cooldown: 9000,
+        hp: 7,
+        kind: "multishooter",
+        fireRate: 1450,
+        damage: 1,
+        projectile: assets.pea,
+        projectileSpeed: 0.039,
+        lanes: [-1, 0, 1],
+        image: assets.threepeater,
+        description: "同时覆盖上中下三行，适合处理中后段多线压力。"
+      },
+      {
+        id: "squash",
+        name: "壁球",
+        cost: 50,
+        cooldown: 9000,
+        hp: 6,
+        kind: "squash",
+        triggerRange: 10,
+        image: assets.squash,
+        activeImage: assets.squashAttack,
+        description: "僵尸靠近后会猛砸下去，适合解单个高威胁目标。"
+      },
+      {
+        id: "jalapeno",
+        name: "火爆辣椒",
+        cost: 125,
+        cooldown: 15000,
+        hp: 999,
+        kind: "laneBomb",
+        fuseMs: 600,
+        image: assets.jalapeno,
+        activeImage: assets.jalapenoAttack,
+        description: "点燃整条线路，适合紧急清线。"
+      },
+      {
+        id: "spikeweed",
+        name: "地刺",
+        cost: 100,
+        cooldown: 7000,
+        hp: 16,
+        kind: "spike",
+        tickMs: 700,
+        image: assets.spikeweed,
+        description: "铺在地上持续扎过路僵尸，适合配合坚果磨血。"
+      },
+      {
+        id: "torchwood",
+        name: "火炬树桩",
+        cost: 175,
+        cooldown: 8500,
+        hp: 9,
+        kind: "support",
+        image: assets.torchwood,
+        description: "让穿过它的豌豆强化成火球，提升单线火力。"
+      },
+      {
+        id: "pumpkin",
+        name: "南瓜头",
+        cost: 125,
+        cooldown: 9000,
+        hp: 26,
+        kind: "pumpkin",
+        image: assets.pumpkinHead,
+        description: "给当前位置套一层额外护甲，适合保护关键输出位。"
+      },
+      {
+        id: "starfruit",
+        name: "杨桃",
+        cost: 125,
+        cooldown: 7600,
+        hp: 6,
+        kind: "star",
+        fireRate: 1500,
+        damage: 1,
+        projectile: assets.starProjectile,
+        projectileSpeed: 0.036,
+        image: assets.starfruit,
+        description: "向多个方向打出星星，专门处理斜向和多点骚扰。"
+      },
+      {
+        id: "cactus",
+        name: "仙人掌",
+        cost: 125,
+        cooldown: 6800,
+        hp: 7,
+        kind: "shooter",
+        fireRate: 1150,
+        damage: 1,
+        burst: 1,
+        projectile: assets.starProjectile,
+        projectileSpeed: 0.042,
+        image: assets.cactus,
+        description: "高速发射尖刺，作为另一种中速主力输出。"
+      },
+      {
+        id: "cherrybomb",
+        name: "樱桃炸弹",
+        cost: 125,
+        cooldown: 13000,
+        hp: 999,
+        kind: "bomb",
+        fuseMs: 650,
+        image: assets.cherryBomb,
+        description: "短暂引信后引爆，清理周围九宫格战区。"
+      }
+    ];
+
+    const zombieCatalog = {
+      normal: {
+        id: "normal",
+        name: "普通僵尸",
+        hp: 8,
+        speed: 0.0042,
+        image: assets.zombie,
+        attackImage: assets.zombieAttack,
+        deadImage: assets.zombieDie
+      },
+      conehead: {
+        id: "conehead",
+        name: "路障僵尸",
+        hp: 14,
+        speed: 0.004,
+        image: assets.conehead,
+        attackImage: assets.coneheadAttack,
+        deadImage: assets.zombieDie
+      },
+      buckethead: {
+        id: "buckethead",
+        name: "铁桶僵尸",
+        hp: 22,
+        speed: 0.0037,
+        image: assets.buckethead,
+        attackImage: assets.bucketheadAttack,
+        deadImage: assets.zombieDie
+      }
+    };
+
+    const waveSchedule = [
+      { count: 4, minGap: 3400, maxGap: 4600, pool: ["normal", "normal", "conehead"] },
+      { count: 6, minGap: 3000, maxGap: 3900, pool: ["normal", "normal", "conehead"] },
+      { count: 7, minGap: 2500, maxGap: 3300, pool: ["normal", "conehead", "buckethead"] },
+      { count: 9, minGap: 2200, maxGap: 3000, pool: ["normal", "conehead", "buckethead", "buckethead"] }
+    ];
+
+    const totalZombies = waveSchedule.reduce((sum, wave) => sum + wave.count, 0);
+    const plantById = new Map(plantCatalog.map((plant) => [plant.id, plant]));
+
+    const sunCountEl = document.getElementById("sunCount");
+    const waveCountEl = document.getElementById("waveCount");
+    const waveTotalEl = document.getElementById("waveTotal");
+    const killCountEl = document.getElementById("killCount");
+    const killTotalEl = document.getElementById("killTotal");
+    const progressFillEl = document.getElementById("progressFill");
+    const progressTextEl = document.getElementById("progressText");
+    const bannerEl = document.getElementById("banner");
+    const seedbankEl = document.getElementById("seedbank");
+    const gridEl = document.getElementById("grid");
+    const plantsLayer = document.getElementById("plantsLayer");
+    const projectilesLayer = document.getElementById("projectilesLayer");
+    const effectsLayer = document.getElementById("effectsLayer");
+    const zombiesLayer = document.getElementById("zombiesLayer");
+    const sunsLayer = document.getElementById("sunsLayer");
+    const selectedPreviewEl = document.getElementById("selectedPreview");
+    const enemyRosterEl = document.getElementById("enemyRoster");
+    const startButton = document.getElementById("startButton");
+    const pauseButton = document.getElementById("pauseButton");
+    const shovelButton = document.getElementById("shovelButton");
+    const restartButton = document.getElementById("restartButton");
+    const menuOverlay = document.getElementById("menuOverlay");
+    const menuStartButton = document.getElementById("menuStartButton");
+    const pauseOverlay = document.getElementById("pauseOverlay");
+    const resumeButton = document.getElementById("resumeButton");
+    const resultOverlay = document.getElementById("resultOverlay");
+    const resultHero = document.getElementById("resultHero");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultText = document.getElementById("resultText");
+    const resultRestartButton = document.getElementById("resultRestartButton");
+    const bgm = document.getElementById("bgm");
+
+    let state = createState("menu");
+    let lastToastAt = 0;
+
+    function createCooldowns() {
+      const cooldowns = {};
+      for (const plant of plantCatalog) {
+        cooldowns[plant.id] = 0;
+      }
+      return cooldowns;
+    }
+
+    function createState(mode = "menu") {
+      return {
+        mode,
+        sun: 150,
+        selectedPlantId: "sunflower",
+        shovelMode: false,
+        waveIndex: 0,
+        spawnedInWave: 0,
+        totalSpawned: 0,
+        totalKilled: 0,
+        nextSpawnAt: 0,
+        nextSkySunAt: 0,
+        nextId: 1,
+        lastTick: 0,
+        banner: {
+          text: "点击开始游戏，先做经济，再补防线。",
+          tone: ""
+        },
+        bannerUntil: 0,
+        cooldowns: createCooldowns(),
+        plants: [],
+        zombies: [],
+        projectiles: [],
+        suns: [],
+        effects: []
+      };
+    }
+
+    function allocateId(prefix) {
+      const id = `${prefix}-${state.nextId}`;
+      state.nextId += 1;
+      return id;
+    }
+
+    function nowMs() {
+      return performance.now();
+    }
+
+    function rand(min, max) {
+      return min + Math.random() * (max - min);
+    }
+
+    function choice(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function cellToX(col) {
+      return ((col + 0.5) / COLS) * 100;
+    }
+
+    function rowToY(row) {
+      return ((row + 1) / ROWS) * 100;
+    }
+
+    function laneMidY(row) {
+      return ((row + 0.5) / ROWS) * 100;
+    }
+
+    function isRunning() {
+      return state.mode === "running";
+    }
+
+    function isEndState() {
+      return state.mode === "won" || state.mode === "lost";
+    }
+
+    function setBanner(text, tone = "", duration = 0) {
+      state.banner = { text, tone };
+      state.bannerUntil = duration ? nowMs() + duration : 0;
+    }
+
+    function toast(text, tone = "") {
+      const now = nowMs();
+      if (now - lastToastAt < 460) {
+        return;
+      }
+      lastToastAt = now;
+      setBanner(text, tone, 1800);
+    }
+
+    function defaultBanner() {
+      if (state.mode === "menu") {
+        return { text: "点击开始游戏，先摆向日葵，再逐步补足火力和前排。", tone: "" };
+      }
+      if (state.mode === "paused") {
+        return { text: "战斗已暂停。观察战线后点击继续。", tone: "" };
+      }
+      if (state.mode === "won") {
+        return { text: "草坪守住了，僵尸全部被清空。", tone: "win" };
+      }
+      if (state.mode === "lost") {
+        return { text: "僵尸闯进屋子了，防线失守。", tone: "lose" };
+      }
+      if (state.shovelMode) {
+        return { text: "铲子已选中，点击任意植物即可移除。", tone: "" };
+      }
+      const selected = plantById.get(state.selectedPlantId);
+      return { text: `${selected.name}：${selected.description}`, tone: "" };
+    }
+
+    function setMusic(source) {
+      if (!source) {
+        bgm.pause();
+        bgm.removeAttribute("src");
+        return;
+      }
+      const current = bgm.getAttribute("src") || "";
+      if (!current.endsWith(source)) {
+        bgm.src = source;
+      }
+      bgm.volume = 0.34;
+      bgm.play().catch(() => {});
+    }
+
+    function playEffect(source, volume = 0.35) {
+      const audio = new Audio(source);
+      audio.volume = volume;
+      audio.play().catch(() => {});
+    }
+
+    function createGrid() {
+      const fragment = document.createDocumentFragment();
+      for (let row = 0; row < ROWS; row += 1) {
+        for (let col = 0; col < COLS; col += 1) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "cell";
+          button.dataset.row = String(row);
+          button.dataset.col = String(col);
+          fragment.appendChild(button);
+        }
+      }
+      gridEl.appendChild(fragment);
+    }
+
+    function populateEnemyRoster() {
+      enemyRosterEl.innerHTML = Object.values(zombieCatalog).map((zombie) => `
+        <div class="roster-row">
+          <img src="${zombie.image}" alt="${zombie.name}">
+          <div>
+            <strong>${zombie.name}</strong>
+            <p>${zombie.id === "normal" ? "基础单位，数量最多。" : zombie.id === "conehead" ? "血更厚，必须更早处理。" : "重装单位，适合用减速和爆炸清。"}</p>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateSelectedPreview() {
+      const plant = plantById.get(state.selectedPlantId);
+      selectedPreviewEl.innerHTML = `
+        <img src="${plant.image}" alt="${plant.name}">
+        <div>
+          <strong>${plant.name}</strong>
+          <p>${plant.description}</p>
+          <p>花费 ${plant.cost} 阳光 · 冷却 ${(plant.cooldown / 1000).toFixed(1)} 秒</p>
+        </div>
+      `;
+    }
+
+    function findPlant(row, col) {
+      return state.plants.find((plant) => plant.row === row && plant.col === col);
+    }
+
+    function removePlant(plantId) {
+      state.plants = state.plants.filter((plant) => plant.id !== plantId);
+    }
+
+    function findZombieTargets(row, x) {
+      return state.zombies
+        .filter((zombie) => zombie.row === row && zombie.state !== "dead" && zombie.x >= x - 1.2)
+        .sort((a, b) => a.x - b.x);
+    }
+
+    function createPlantInstance(type, row, col, now) {
+      const plant = {
+        id: allocateId("plant"),
+        row,
+        col,
+        x: cellToX(col),
+        y: rowToY(row),
+        hp: type.hp,
+        maxHp: type.hp,
+        typeId: type.id,
+        nextActionAt: now + (["sun"].includes(type.kind) ? 4300 : ["shooter", "multishooter", "spike", "squash", "star"].includes(type.kind) ? 700 : 0),
+        armed: false,
+        armAt: 0,
+        explodeAt: 0,
+        activeUntil: 0,
+        digestUntil: 0,
+        lastSpikeAt: 0,
+        shellHp: 0,
+        shellMaxHp: 0
+      };
+
+      if (type.kind === "mine") {
+        plant.armAt = now + type.armMs;
+      }
+      if (type.kind === "bomb") {
+        plant.explodeAt = now + type.fuseMs;
+      }
+      return plant;
+    }
+
+    function addSun(x, y, targetY, value, source, expiresAt) {
+      state.suns.push({
+        id: allocateId("sun"),
+        x,
+        y,
+        targetY,
+        value,
+        source,
+        expiresAt
+      });
+    }
+
+    function spawnSkySun(now) {
+      addSun(rand(8, 92), -8, rand(14, 62), 25, "sky", now + 9000);
+      state.nextSkySunAt = now + 5200;
+    }
+
+    function spawnPlantSun(plant, now) {
+      addSun(plant.x + rand(-2.2, 2.2), laneMidY(plant.row), ((plant.row + 0.32) / ROWS) * 100, 25, "plant", now + 7600);
+    }
+
+    function collectSun(id) {
+      const index = state.suns.findIndex((sun) => sun.id === id);
+      if (index === -1) {
+        return;
+      }
+      state.sun += state.suns[index].value;
+      state.suns.splice(index, 1);
+      render(nowMs());
+    }
+
+    function fireProjectile(plant, delayMs = 0, rowOffset = 0) {
+      const type = plantById.get(plant.typeId);
+      const projectileRow = Math.max(0, Math.min(ROWS - 1, plant.row + rowOffset));
+      state.projectiles.push({
+        id: allocateId("pea"),
+        row: projectileRow,
+        x: plant.x + 3.1,
+        y: laneMidY(projectileRow),
+        damage: type.damage,
+        speed: type.projectileSpeed,
+        image: type.projectile,
+        slowMs: type.slowMs || 0,
+        heated: false,
+        dx: 1,
+        dy: 0,
+        spawnAt: nowMs() + delayMs
+      });
+    }
+
+    function fireDirectionalProjectile(plant, dx, dy, delayMs = 0) {
+      const type = plantById.get(plant.typeId);
+      state.projectiles.push({
+        id: allocateId("star"),
+        row: plant.row,
+        x: plant.x,
+        y: laneMidY(plant.row),
+        damage: type.damage,
+        speed: type.projectileSpeed,
+        image: type.projectile,
+        slowMs: 0,
+        heated: false,
+        dx,
+        dy,
+        spawnAt: nowMs() + delayMs
+      });
+    }
+
+    function nearestZombieInLane(row, x) {
+      return state.zombies
+        .filter((zombie) => zombie.row === row && zombie.state !== "dead" && zombie.x >= x - 1.2)
+        .sort((a, b) => a.x - b.x)[0];
+    }
+
+    function damageZombie(zombie, amount, now, options = {}) {
+      if (zombie.state === "dead") {
+        return;
+      }
+      zombie.hp -= amount;
+      if (options.slowMs) {
+        zombie.slowUntil = Math.max(zombie.slowUntil || 0, now + options.slowMs);
+      }
+      if (zombie.hp <= 0) {
+        zombie.state = "dead";
+        zombie.removeAt = now + 680;
+        zombie.hp = 0;
+        state.totalKilled += 1;
+        playEffect(assets.sfxBoom, 0.18);
+      }
+    }
+
+    function spawnEffect(asset, x, y, size, removeAfter = 760) {
+      state.effects.push({
+        id: allocateId("effect"),
+        asset,
+        x,
+        y,
+        size,
+        removeAt: nowMs() + removeAfter
+      });
+    }
+
+    function explodeCherry(plant, now) {
+      for (const zombie of state.zombies) {
+        if (zombie.state === "dead") {
+          continue;
+        }
+        if (Math.abs(zombie.row - plant.row) <= 1 && Math.abs(zombie.x - plant.x) < 18) {
+          damageZombie(zombie, 999, now);
+        }
+      }
+      spawnEffect(assets.boom, plant.x, laneMidY(plant.row), 23, 780);
+      removePlant(plant.id);
+      playEffect(assets.sfxBoom, 0.4);
+    }
+
+    function explodePotatoMine(plant, now) {
+      for (const zombie of state.zombies) {
+        if (zombie.state === "dead") {
+          continue;
+        }
+        if (zombie.row === plant.row && Math.abs(zombie.x - plant.x) < 8.2) {
+          damageZombie(zombie, 999, now);
+        }
+      }
+      spawnEffect(assets.boomWide, plant.x, laneMidY(plant.row), 20, 760);
+      removePlant(plant.id);
+      playEffect(assets.sfxBoom, 0.46);
+    }
+
+    function resolvePlantImage(plant) {
+      const ratio = plant.hp / plant.maxHp;
+      switch (plant.typeId) {
+        case "wallnut":
+          if (ratio < 0.33) return assets.wallnutCrack2;
+          if (ratio < 0.66) return assets.wallnutCrack1;
+          return assets.wallnut;
+        case "tallnut":
+          if (ratio < 0.33) return assets.tallnutCrack2;
+          if (ratio < 0.66) return assets.tallnutCrack1;
+          return assets.tallnut;
+        case "potatomine":
+          return plant.armed ? assets.potatoMine : assets.potatoMineSleep;
+        case "squash":
+          return plant.activeUntil > nowMs() ? assets.squashAttack : assets.squash;
+        case "jalapeno":
+          return plant.activeUntil > nowMs() ? assets.jalapenoAttack : assets.jalapeno;
+        default:
+          return plantById.get(plant.typeId).image;
+      }
+    }
+
+    function resolveZombieImage(zombie) {
+      const type = zombieCatalog[zombie.typeId];
+      if (zombie.state === "dead") {
+        return type.deadImage;
+      }
+      if (zombie.state === "eat") {
+        return type.attackImage;
+      }
+      return type.image;
+    }
+
+    function spawnZombieFromWave(now) {
+      const wave = waveSchedule[state.waveIndex];
+      const typeId = choice(wave.pool);
+      const type = zombieCatalog[typeId];
+      const row = Math.floor(Math.random() * ROWS);
+      state.zombies.push({
+        id: allocateId("zombie"),
+        typeId,
+        row,
+        x: 105 + rand(0, 3.4),
+        y: rowToY(row),
+        hp: type.hp,
+        maxHp: type.hp,
+        baseSpeed: type.speed,
+        state: "walk",
+        nextBiteAt: now,
+        slowUntil: 0,
+        removeAt: 0
+      });
+      state.spawnedInWave += 1;
+      state.totalSpawned += 1;
+      state.nextSpawnAt = now + rand(wave.minGap, wave.maxGap);
+    }
+
+    function startFreshGame() {
+      state = createState("running");
+      state.lastTick = nowMs();
+      state.nextSpawnAt = state.lastTick + 3600;
+      state.nextSkySunAt = state.lastTick + 2200;
+      setBanner("第 1 波僵尸正在靠近。先补向日葵，再补射手。", "wave", 2600);
+      setMusic(assets.bgmBattle);
+      render(state.lastTick);
+    }
+
+    function goToMenu() {
+      state = createState("menu");
+      setMusic(assets.bgmMenu);
+      render(nowMs());
+    }
+
+    function togglePause() {
+      if (state.mode === "running") {
+        state.mode = "paused";
+        bgm.pause();
+        render(nowMs());
+        return;
+      }
+      if (state.mode === "paused") {
+        state.mode = "running";
+        state.lastTick = nowMs();
+        bgm.play().catch(() => {});
+        render(state.lastTick);
+      }
+    }
+
+    function toggleShovel() {
+      if (state.mode !== "running") {
+        toast("只有在战斗中才能使用铲子。", "");
+        return;
+      }
+      state.shovelMode = !state.shovelMode;
+      render(nowMs());
+    }
+
+    function loseGame() {
+      state.mode = "lost";
+      resultHero.src = assets.lose;
+      resultTitle.textContent = "脑子被偷走了";
+      resultText.textContent = "有僵尸闯进了房子。重整布局后再来一局。";
+      setBanner("防线失守，僵尸突破进屋。", "lose");
+      bgm.pause();
+    }
+
+    function winGame() {
+      state.mode = "won";
+      resultHero.src = assets.trophy;
+      resultTitle.textContent = "草坪守住了";
+      resultText.textContent = `你清空了全部 ${totalZombies} 只僵尸，顺利完成白天关卡。`;
+      setBanner("全部波次清理完成，后院安全。", "win");
+      bgm.pause();
+    }
+
+    function handleCardSelect(plantId) {
+      state.selectedPlantId = plantId;
+      state.shovelMode = false;
+      render(nowMs());
+    }
+
+    function handleCellClick(row, col) {
+      if (state.mode !== "running") {
+        toast("先开始游戏，再在草坪上布置植物。", "");
+        return;
+      }
+
+      const occupant = findPlant(row, col);
+      if (state.shovelMode) {
+        if (!occupant) {
+          toast("这格没有植物可以铲掉。", "");
+          return;
+        }
+        removePlant(occupant.id);
+        state.shovelMode = false;
+        playEffect(assets.sfxHit, 0.15);
+        render(nowMs());
+        return;
+      }
+
+      const type = plantById.get(state.selectedPlantId);
+      const now = nowMs();
+
+      if (type.kind === "pumpkin") {
+        if (!occupant) {
+          toast("南瓜头要套在已有植物外面。", "");
+          return;
+        }
+        if (occupant.shellHp > 0) {
+          toast("这株植物已经有南瓜保护了。", "");
+          return;
+        }
+      } else if (occupant) {
+        toast("这一格已经种了植物。", "");
+        return;
+      }
+      if (state.sun < type.cost) {
+        toast("阳光不够。先收集太阳或多补向日葵。", "");
+        return;
+      }
+      if (state.cooldowns[type.id] > now) {
+        toast("这张卡还在冷却。", "");
+        return;
+      }
+
+      state.sun -= type.cost;
+      state.cooldowns[type.id] = now + type.cooldown;
+      if (type.kind === "pumpkin") {
+        occupant.shellHp = type.hp;
+        occupant.shellMaxHp = type.hp;
+      } else {
+        state.plants.push(createPlantInstance(type, row, col, now));
+      }
+      state.shovelMode = false;
+      playEffect(assets.sfxPlant, 0.42);
+      render(now);
+    }
+
+    function updatePlants(now) {
+      for (const plant of [...state.plants]) {
+        const type = plantById.get(plant.typeId);
+
+        if (type.kind === "sun" && now >= plant.nextActionAt) {
+          spawnPlantSun(plant, now);
+          plant.nextActionAt = now + type.sunInterval;
+          continue;
+        }
+
+        if (type.kind === "mine") {
+          if (!plant.armed && now >= plant.armAt) {
+            plant.armed = true;
+          }
+          continue;
+        }
+
+        if (type.kind === "bomb") {
+          if (now >= plant.explodeAt) {
+            explodeCherry(plant, now);
+          }
+          continue;
+        }
+
+        if (type.kind === "laneBomb") {
+          if (now >= plant.explodeAt) {
+            for (const zombie of state.zombies) {
+              if (zombie.state !== "dead" && zombie.row === plant.row) {
+                damageZombie(zombie, 999, now);
+              }
+            }
+            spawnEffect(assets.jalapenoAttack, plant.x + 12, laneMidY(plant.row), 58, 900);
+            removePlant(plant.id);
+            playEffect(assets.sfxBoom, 0.42);
+          }
+          continue;
+        }
+
+        if (type.kind === "spike") {
+          const target = nearestZombieInLane(plant.row, plant.x);
+          if (target && Math.abs(target.x - plant.x) < 7.2 && now - plant.lastSpikeAt >= type.tickMs) {
+            damageZombie(target, 1, now);
+            plant.lastSpikeAt = now;
+            playEffect(assets.sfxHit, 0.08);
+          }
+          continue;
+        }
+
+        if (type.kind === "squash") {
+          const target = nearestZombieInLane(plant.row, plant.x);
+          if (target && Math.abs(target.x - plant.x) < type.triggerRange) {
+            damageZombie(target, 999, now);
+            plant.activeUntil = now + 550;
+            spawnEffect(assets.squashAttack, target.x, laneMidY(target.row), 18, 650);
+            removePlant(plant.id);
+            playEffect(assets.sfxBoom, 0.28);
+          }
+          continue;
+        }
+
+        if (type.kind === "shooter") {
+          if (now < plant.nextActionAt) {
+            continue;
+          }
+          const targets = findZombieTargets(plant.row, plant.x);
+          if (targets.length > 0) {
+            fireProjectile(plant, 0);
+            if (type.burst > 1) {
+              fireProjectile(plant, 140);
+            }
+            plant.nextActionAt = now + type.fireRate;
+            playEffect(assets.sfxShoot, type.id === "repeater" ? 0.14 : 0.18);
+          } else {
+            plant.nextActionAt = now + 180;
+          }
+          continue;
+        }
+
+        if (type.kind === "multishooter") {
+          if (now < plant.nextActionAt) {
+            continue;
+          }
+          const targetExists = type.lanes.some((offset) => nearestZombieInLane(Math.max(0, Math.min(ROWS - 1, plant.row + offset)), plant.x));
+          if (targetExists) {
+            for (const offset of type.lanes) {
+              fireProjectile(plant, 0, offset);
+            }
+            plant.nextActionAt = now + type.fireRate;
+            playEffect(assets.sfxShoot, 0.18);
+          } else {
+            plant.nextActionAt = now + 200;
+          }
+          continue;
+        }
+
+        if (type.kind === "star") {
+          if (now < plant.nextActionAt) {
+            continue;
+          }
+          const targetExists = state.zombies.some((zombie) => zombie.state !== "dead" && Math.abs(zombie.x - plant.x) < 35);
+          if (targetExists) {
+            fireDirectionalProjectile(plant, 1, 0);
+            fireDirectionalProjectile(plant, 0.75, -0.38);
+            fireDirectionalProjectile(plant, 0.75, 0.38);
+            fireDirectionalProjectile(plant, -0.7, -0.32);
+            fireDirectionalProjectile(plant, -0.7, 0.32);
+            plant.nextActionAt = now + type.fireRate;
+            playEffect(assets.sfxShoot, 0.16);
+          } else {
+            plant.nextActionAt = now + 220;
+          }
+        }
+      }
+    }
+
+    function updateSuns(delta, now) {
+      state.suns = state.suns.filter((sun) => now <= sun.expiresAt);
+      for (const sun of state.suns) {
+        const direction = sun.targetY >= sun.y ? 1 : -1;
+        const speed = sun.source === "sky" ? 0.016 : 0.012;
+        if (Math.abs(sun.targetY - sun.y) > 0.4) {
+          sun.y += direction * speed * delta;
+          if ((direction === 1 && sun.y > sun.targetY) || (direction === -1 && sun.y < sun.targetY)) {
+            sun.y = sun.targetY;
+          }
+        }
+      }
+    }
+
+    function updateProjectiles(delta, now) {
+      const nextProjectiles = [];
+      for (const projectile of state.projectiles) {
+        if (now < projectile.spawnAt) {
+          nextProjectiles.push(projectile);
+          continue;
+        }
+        projectile.x += projectile.speed * delta * projectile.dx;
+        projectile.y += projectile.speed * delta * 18 * projectile.dy;
+        projectile.row = Math.max(0, Math.min(ROWS - 1, Math.round((projectile.y / 100) * ROWS - 0.56)));
+        const torchwood = state.plants.find((plant) => plant.typeId === "torchwood" && plant.row === projectile.row && !projectile.heated && Math.abs(projectile.x - plant.x) < 2.4 && Math.abs(projectile.y - laneMidY(plant.row)) < 8);
+        if (torchwood) {
+          projectile.heated = true;
+          projectile.damage += 1;
+          if (projectile.image === assets.pea) {
+            projectile.image = assets.boom;
+          }
+        }
+
+        const target = state.zombies
+          .filter((zombie) => zombie.row === projectile.row && zombie.state !== "dead" && Math.abs(zombie.x - projectile.x) < 3.3)
+          .sort((a, b) => a.x - b.x)[0];
+
+        if (target) {
+          damageZombie(target, projectile.damage, now, { slowMs: projectile.slowMs });
+          playEffect(assets.sfxHit, 0.13);
+          continue;
+        }
+
+        if (projectile.x <= 111) {
+          nextProjectiles.push(projectile);
+        }
+      }
+      state.projectiles = nextProjectiles;
+    }
+
+    function biteTargetFor(zombie) {
+      return state.plants
+        .filter((plant) => plant.row === zombie.row && zombie.x <= plant.x + 4.7 && zombie.x >= plant.x - 6.4)
+        .sort((a, b) => b.x - a.x)[0];
+    }
+
+    function updateZombies(delta, now) {
+      const survivors = [];
+      for (const zombie of state.zombies) {
+        if (zombie.state === "dead") {
+          if (now < zombie.removeAt) {
+            survivors.push(zombie);
+          }
+          continue;
+        }
+
+        const plant = biteTargetFor(zombie);
+        if (plant) {
+          if (plant.typeId === "potatomine" && plant.armed) {
+            explodePotatoMine(plant, now);
+            survivors.push(zombie);
+            continue;
+          }
+
+          zombie.state = "eat";
+          if (now >= zombie.nextBiteAt) {
+            if (plant.shellHp > 0) {
+              plant.shellHp -= 1;
+            } else {
+              plant.hp -= 1;
+            }
+            zombie.nextBiteAt = now + 920;
+            playEffect(assets.sfxHit, 0.1);
+            if (plant.hp <= 0) {
+              removePlant(plant.id);
+            }
+          }
+        } else {
+          zombie.state = "walk";
+          const speed = zombie.baseSpeed * (zombie.slowUntil > now ? 0.55 : 1);
+          zombie.x -= speed * delta;
+          if (zombie.x < -5) {
+            loseGame();
+          }
+        }
+
+        survivors.push(zombie);
+      }
+      state.zombies = survivors;
+    }
+
+    function updateEffects(now) {
+      state.effects = state.effects.filter((effect) => now < effect.removeAt);
+    }
+
+    function updateWaveLogic(now) {
+      if (state.waveIndex >= waveSchedule.length) {
+        if (state.totalKilled >= totalZombies && state.zombies.every((zombie) => zombie.state === "dead")) {
+          winGame();
+        }
+        return;
+      }
+
+      const wave = waveSchedule[state.waveIndex];
+      if (state.spawnedInWave < wave.count) {
+        if (now >= state.nextSpawnAt) {
+          spawnZombieFromWave(now);
+        }
+        return;
+      }
+
+      const livingZombies = state.zombies.some((zombie) => zombie.state !== "dead");
+      if (!livingZombies) {
+        state.waveIndex += 1;
+        state.spawnedInWave = 0;
+        if (state.waveIndex < waveSchedule.length) {
+          state.nextSpawnAt = now + 4200;
+          setBanner(`第 ${state.waveIndex + 1} 波僵尸正在逼近。`, "wave", 2400);
+        } else if (state.totalKilled >= totalZombies) {
+          winGame();
+        }
+      }
+    }
+
+    function updateGame(delta, now) {
+      updatePlants(now);
+      updateSuns(delta, now);
+      updateProjectiles(delta, now);
+      updateZombies(delta, now);
+      updateEffects(now);
+      if (state.mode === "running") {
+        updateWaveLogic(now);
+      }
+      if (state.mode === "running" && now >= state.nextSkySunAt) {
+        spawnSkySun(now);
+      }
+    }
+
+    function renderSeedbank(now) {
+      seedbankEl.innerHTML = plantCatalog.map((plant) => {
+        const cooldownLeft = Math.max(0, state.cooldowns[plant.id] - now);
+        const unavailable = cooldownLeft > 0 || state.sun < plant.cost;
+        const cooldownRatio = cooldownLeft > 0 ? cooldownLeft / plant.cooldown : 0;
+        const classes = ["seed-card"];
+        if (state.selectedPlantId === plant.id) {
+          classes.push("selected");
+        }
+        if (unavailable) {
+          classes.push("unavailable");
+        }
+        return `
+          <button type="button" class="${classes.join(" ")}" data-card="${plant.id}" aria-disabled="${unavailable}">
+            <img src="${plant.image}" alt="${plant.name}">
+            <span class="cost">${plant.cost} 阳光</span>
+            <span class="cooldown">${cooldownLeft > 0 ? `${(cooldownLeft / 1000).toFixed(1)}s` : "就绪"}</span>
+            <div class="veil" style="transform: scaleY(${cooldownRatio});"></div>
+            <h2>${plant.name}</h2>
+            <p>${plant.description}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderPlants() {
+      plantsLayer.innerHTML = state.plants.map((plant) => {
+        const hpRatio = Math.max(0, plant.hp / plant.maxHp);
+        const shellRatio = plant.shellMaxHp > 0 ? Math.max(0, plant.shellHp / plant.shellMaxHp) : 0;
+        const shellImage = shellRatio <= 0 ? "" : shellRatio < 0.34 ? assets.pumpkinDamage2 : shellRatio < 0.67 ? assets.pumpkinDamage1 : assets.pumpkinHead;
+        return `
+          <div class="entity plant" style="left:${plant.x}%; top:${plant.y}%; z-index:${plant.row * 10 + 2};">
+            <div class="hp"><span style="width:${hpRatio * 100}%;"></span></div>
+            <img src="${resolvePlantImage(plant)}" alt="植物">
+            ${shellImage ? `<img src="${shellImage}" alt="南瓜保护" style="position:absolute; inset:-8% auto auto -8%; width:116%; height:auto;">` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderProjectiles(now) {
+      projectilesLayer.innerHTML = state.projectiles.map((projectile) => {
+        const hidden = now < projectile.spawnAt ? "opacity:0;" : "";
+        return `
+          <div class="entity projectile" style="left:${projectile.x}%; top:${projectile.y}%; z-index:${projectile.row * 10 + 4}; ${hidden}">
+            <img src="${projectile.image}" alt="子弹">
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderEffects() {
+      effectsLayer.innerHTML = state.effects.map((effect) => `
+        <div class="entity effect" style="left:${effect.x}%; top:${effect.y}%; width:${effect.size}%; z-index:58;">
+          <img src="${effect.asset}" alt="特效">
+        </div>
+      `).join("");
+    }
+
+    function renderZombies(now) {
+      zombiesLayer.innerHTML = state.zombies.map((zombie) => {
+        const hpRatio = Math.max(0, zombie.hp / zombie.maxHp);
+        const slowedClass = zombie.slowUntil > now ? "slowed" : "";
+        return `
+          <div class="entity zombie ${slowedClass}" style="left:${zombie.x}%; top:${zombie.y}%; z-index:${zombie.row * 10 + 6};">
+            <div class="hp"><span style="width:${hpRatio * 100}%;"></span></div>
+            <img src="${resolveZombieImage(zombie)}" alt="僵尸">
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSuns() {
+      sunsLayer.innerHTML = state.suns.map((sun) => `
+        <button type="button" class="sun-token" data-sun="${sun.id}" style="left:${sun.x}%; top:${sun.y}%;">
+          <img src="${assets.sun}" alt="阳光">
+        </button>
+      `).join("");
+    }
+
+    function renderBanner(now) {
+      const active = state.bannerUntil > now ? state.banner : defaultBanner();
+      bannerEl.textContent = active.text;
+      bannerEl.className = `banner${active.tone ? ` ${active.tone}` : ""}`;
+    }
+
+    function renderOverlays() {
+      menuOverlay.classList.toggle("visible", state.mode === "menu");
+      pauseOverlay.classList.toggle("visible", state.mode === "paused");
+      resultOverlay.classList.toggle("visible", isEndState());
+    }
+
+    function renderControls() {
+      startButton.textContent = state.mode === "paused" ? "继续" : state.mode === "menu" ? "开始游戏" : isEndState() ? "重新开局" : "进行中";
+      startButton.disabled = state.mode === "running";
+      pauseButton.disabled = !(state.mode === "running" || state.mode === "paused");
+      pauseButton.textContent = state.mode === "paused" ? "继续" : "暂停";
+      shovelButton.disabled = state.mode !== "running";
+      shovelButton.classList.toggle("active", state.shovelMode);
+    }
+
+    function renderProgress() {
+      sunCountEl.textContent = String(state.sun);
+      waveCountEl.textContent = String(Math.min(state.waveIndex + 1, waveSchedule.length));
+      waveTotalEl.textContent = String(waveSchedule.length);
+      killCountEl.textContent = String(state.totalKilled);
+      killTotalEl.textContent = String(totalZombies);
+      const progress = totalZombies === 0 ? 0 : (state.totalKilled / totalZombies) * 100;
+      progressFillEl.style.width = `${progress}%`;
+      progressTextEl.textContent = state.mode === "menu"
+        ? "尚未开战"
+        : state.mode === "paused"
+          ? `已暂停 · 第 ${Math.min(state.waveIndex + 1, waveSchedule.length)} 波`
+          : state.mode === "won"
+            ? "全部波次清理完成"
+            : state.mode === "lost"
+              ? `共击退 ${state.totalKilled} / ${totalZombies} 只僵尸`
+              : `第 ${Math.min(state.waveIndex + 1, waveSchedule.length)} 波进行中 · 已击退 ${state.totalKilled} 只`;
+    }
+
+    function render(now) {
+      renderSeedbank(now);
+      renderPlants();
+      renderProjectiles(now);
+      renderEffects();
+      renderZombies(now);
+      renderSuns();
+      renderBanner(now);
+      renderControls();
+      renderProgress();
+      renderOverlays();
+      updateSelectedPreview();
+    }
+
+    function loop(now) {
+      if (!state.lastTick) {
+        state.lastTick = now;
+      }
+      const delta = Math.min(40, now - state.lastTick);
+      state.lastTick = now;
+      if (state.mode === "running") {
+        updateGame(delta, now);
+      }
+      render(now);
+      requestAnimationFrame(loop);
+    }
+
+    seedbankEl.addEventListener("pointerdown", (event) => {
+      const card = event.target.closest("[data-card]");
+      if (!card) {
+        return;
+      }
+      event.preventDefault();
+      handleCardSelect(card.dataset.card);
+    });
+
+    gridEl.addEventListener("pointerdown", (event) => {
+      const cell = event.target.closest(".cell");
+      if (!cell) {
+        return;
+      }
+      event.preventDefault();
+      handleCellClick(Number(cell.dataset.row), Number(cell.dataset.col));
+    });
+
+    sunsLayer.addEventListener("pointerdown", (event) => {
+      const token = event.target.closest("[data-sun]");
+      if (!token) {
+        return;
+      }
+      event.preventDefault();
+      collectSun(token.dataset.sun);
+    });
+
+    startButton.addEventListener("click", () => {
+      if (state.mode === "menu" || isEndState()) {
+        startFreshGame();
+      } else if (state.mode === "paused") {
+        togglePause();
+      }
+    });
+
+    menuStartButton.addEventListener("click", startFreshGame);
+    resumeButton.addEventListener("click", togglePause);
+    pauseButton.addEventListener("click", togglePause);
+    shovelButton.addEventListener("click", toggleShovel);
+    restartButton.addEventListener("click", startFreshGame);
+    resultRestartButton.addEventListener("click", startFreshGame);
+
+    createGrid();
+    populateEnemyRoster();
+    goToMenu();
+    killTotalEl.textContent = String(totalZombies);
+    waveTotalEl.textContent = String(waveSchedule.length);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
